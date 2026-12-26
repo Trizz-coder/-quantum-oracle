@@ -1,0 +1,1 @@
+{"description":"Quantum Oracle by Travis Peter Bartlett / Northwave Automation — AI builder: describe it, Oracle builds it.","engines":{"node":">=18"},"main":"server.js","name":"quantum-oracle","scripts":{"start":"node server.js"},"version":"1.0.0"}
