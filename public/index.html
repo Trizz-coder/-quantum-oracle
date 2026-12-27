@@ -1,16 +1,16 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quantum Oracle — AI Builder</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:radial-gradient(1000px 600px at 80% -10%,#3b2a8f,transparent),#070816;color:#eef}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#050514;color:#eef;overflow-x:hidden}#bg5d{position:fixed;inset:0;z-index:-2}header,.wrap{position:relative;z-index:1}
 header{padding:28px;text-align:center}h1{font-size:clamp(34px,6vw,64px);margin:0;background:linear-gradient(90deg,#8be9ff,#b18cff,#ff8bd1);-webkit-background-clip:text;color:transparent}
 .sub{opacity:.85}.wrap{max-width:1200px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.wrap{grid-template-columns:1fr}}
-.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+.card{background:rgba(13,16,38,.92);backdrop-filter:blur(14px);border:1px solid rgba(139,233,255,.35);border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #445;background:#0d1026;color:#fff;margin:6px 0}
 button{background:#7c5cff;color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;font-weight:600}button.ghost{background:transparent;border:1px solid #667}
 .chip{display:inline-block;margin:4px;padding:8px 12px;border:1px solid #667;border-radius:999px;cursor:pointer}.chip.on{background:#7c5cff}
 iframe{width:100%;height:460px;border:0;border-radius:12px;background:#fff}pre{white-space:pre-wrap;max-height:460px;overflow:auto;font-size:12px}
 .small{font-size:13px;opacity:.8}.row{display:flex;gap:8px;flex-wrap:wrap}
-</style></head><body>
+</style><script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script></head><body><canvas id="bg5d" aria-hidden="true"></canvas>
 <header><h1>⚛️ Quantum Oracle</h1><p class="sub">Describe anything — games, web pages, apps, APIs, other AIs — Oracle builds it.<br>By <b>Travis Peter Bartlett / Northwave Automation</b></p>
 <p class="small">Honest label: AI model is Gemini / OpenRouter free. “Quantum” is the brand — not a quantum computer. Preview is sandboxed; you approve every deploy.</p></header>
 <div class="wrap">
@@ -47,4 +47,40 @@ build.onclick=async()=>{status.textContent='Oracle is building…';const r=await
 download.onclick=()=>{if(!lastCode){status.textContent='Build something first.';return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lastCode],{type:'text/html'}));a.download='quantum-oracle-project.html';a.click();};
 genkey.onclick=async()=>{const r=await fetch('/api/keys',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:keyname.value||'My App',scopes:['build','preview']})});const j=await r.json();keyout.textContent=j.key+'\n'+j.note;};
 login.onclick=async()=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,password:pw.value})});const j=await r.json();loginout.textContent=j.ok?'Welcome, '+j.name:j.error;};
-</script></body></html>
+</script>
+<script type="module">
+try{
+ const THREE=await import('three');
+ const canvas=document.getElementById('bg5d');
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+ const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x050514,.045);
+ const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100); camera.position.z=9;
+ const orb=new THREE.Group();
+ const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.55,2),new THREE.MeshStandardMaterial({color:0x7c5cff,emissive:0x2a1166,metalness:.85,roughness:.18,flatShading:true}));
+ const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.95,1),new THREE.MeshBasicMaterial({color:0x8be9ff,wireframe:true,transparent:true,opacity:.55}));
+ orb.add(core,wire);
+ [[2.7,.018,0xff8bd1,1.1,.4],[3.15,.014,0x8be9ff,-.7,1.2],[3.6,.011,0xb18cff,.3,-1]].forEach(([r,t,c,x,y])=>{
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,180),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75}));
+   ring.rotation.set(x,y,0); orb.add(ring);});
+ orb.position.set(3.4,2.2,-2); scene.add(orb);
+ const coin=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.14,64),new THREE.MeshStandardMaterial({color:0xffc857,emissive:0x553300,metalness:.95,roughness:.2}));
+ coin.rotation.x=Math.PI/2; coin.position.set(-4.2,-2.4,-1); scene.add(coin);
+ const N=1400,pos=new Float32Array(N*3);
+ for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*34;pos[i*3+1]=(Math.random()-.5)*20;pos[i*3+2]=(Math.random()-.5)*16-3;}
+ const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const stars=new THREE.Points(geo,new THREE.PointsMaterial({color:0xaee9ff,size:.045,transparent:true,opacity:.9})); scene.add(stars);
+ scene.add(new THREE.AmbientLight(0x8899ff,.8));
+ const l1=new THREE.PointLight(0x8be9ff,80); l1.position.set(5,4,5); scene.add(l1);
+ const l2=new THREE.PointLight(0xff8bd1,50); l2.position.set(-5,-3,4); scene.add(l2);
+ let mx=0,my=0; addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;});
+ function resize(){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+ addEventListener('resize',resize); resize();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ (function animate(t){requestAnimationFrame(animate);const s=t*.001;
+  orb.rotation.y=s*.35; orb.rotation.x=Math.sin(s*.4)*.25; orb.position.y=2.2+Math.sin(s*.8)*.25;
+  coin.rotation.z=s*.9; coin.position.y=-2.4+Math.sin(s*1.1)*.2;
+  stars.rotation.y=s*.02; camera.position.x=mx*1.2; camera.position.y=-my*.8; camera.lookAt(0,0,0);
+  renderer.render(scene,camera); if(reduced) return;})(0);
+}catch(e){document.body.style.background='radial-gradient(1000px 600px at 80% -10%,#3b2a8f,transparent),#070816';}
+</script>
+</body></html>
